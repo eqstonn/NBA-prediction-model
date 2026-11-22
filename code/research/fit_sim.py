@@ -2,11 +2,11 @@
 Estimate the simulation's Phase 7 parameters from the TRAINING data only and add them to
 model_params.json (read by params.py -> simulation.py, update.py, dynamic_model.py).
 
-    python code/fit_sim.py              # Kaggle, 3 years before 2026-10-03 -> model_params.json
-    python code/fit_sim.py --overwrite  # refit and replace these three sections
+    python code/research/fit_sim.py              # Kaggle, 3 years before 2026-10-03 -> model_params.json
+    python code/research/fit_sim.py --overwrite  # refit and replace these three sections
 
 It writes only the "factor_corr", "points" and "pace" sections; "sigma" / "sigma_fit"
-(code/fit_sigma.py) are kept exactly as they are. No 2026-27 game is used.
+(code/research/fit_sigma.py) are kept exactly as they are. No 2026-27 game is used.
 The fits are scored on NBA-vs-NBA games only (the 7 All-Star games are not basketball as
 the model knows it).
 
@@ -41,12 +41,16 @@ then each game's possessions ~ N((pace_a + pace_b) / 2, sigma^2) updates both te
 (bayes_update.update_pace). sigma maximizes the one-step-ahead predictive likelihood,
 like fit_sigma.py: grid 0.5-15 in steps of 0.25, then 0.01 steps within +-0.25.
 """
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))   # code/: the model modules this script uses
+
 import argparse
 import json
 import math
 import time
 from datetime import date
-from pathlib import Path
 
 import numpy as np
 
@@ -220,7 +224,7 @@ def main(argv=None):
         parser.error(f"--before must be on or before {dynamic_model.TRAINING_CUTOFF}: 2026-27 games are the test set")
     out = Path(args.params)
     if not out.exists():
-        parser.error(f"{out.name} not found; run python code/fit_sigma.py first (the correlation uses its sigma)")
+        parser.error(f"{out.name} not found; run python code/research/fit_sigma.py first (the correlation uses its sigma)")
     model_params = json.loads(out.read_text(encoding="utf-8"))
     present = [k for k in ("factor_corr", "points", "pace") if k in model_params]
     if present and not args.overwrite:

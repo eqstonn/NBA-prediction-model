@@ -1,7 +1,7 @@
 """
 Side-by-side accuracy of two or more prediction logs (predlog.py format).
 
-    python code/compare.py log_base.csv log_m20.csv [more.csv ...]
+    python code/research/compare.py model_runs/log_base.csv log_m20.csv [more.csv ...]
 
 Metrics are computed over the games that are in EVERY log, so each column is scored on
 the same games; how many games each log has in total is shown too. The best value in
@@ -10,9 +10,12 @@ best: a model is well calibrated when it matches its winner accuracy. Likewise "
 total" should match "actual total", and "margin error SD" (how far real margins land from
 the projected margin) is what the simulation's own margin spread should be.
 """
-import argparse
 import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))   # code/: the model modules this script uses
+
+import argparse
 
 import predlog
 

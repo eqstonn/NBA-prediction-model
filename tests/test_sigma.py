@@ -1,5 +1,5 @@
 """
-Tests for the per-factor game noise sigma (code/params.py, code/fit_sigma.py):
+Tests for the per-factor game noise sigma (code/params.py, code/research/fit_sigma.py):
 
   - sigma is read from model_params.json
   - the update and the simulation take their sigma separately (--sigma-update / --sigma-sim),
@@ -246,22 +246,22 @@ def box_cache_complete():
 @pytest.mark.skipif(not box_cache_complete(), reason="needs the box-score cache in stats/boxscores/")
 def test_legacy_replay_reproduces_log_exact(tmp_path):
     out, log = tmp_path / "priors.json", tmp_path / "log.csv"
-    update.main(["--replay", "--from", str(REPO_ROOT / "priors_pre_2026-27_exact.json"), "--out", str(out),
+    update.main(["--replay", "--from", str(REPO_ROOT / "model_runs/priors_pre_2026-27_exact.json"), "--out", str(out),
                  "--log", str(log), "--n", "20", "--m", "30", "--sigma-update", "legacy", "--sigma-sim", "legacy",
                  "--pace", "off", "--home", "off", "--rest", "off"])
     assert log.read_text(encoding="utf-8").splitlines() == \
-        (REPO_ROOT / "log_exact.csv").read_text(encoding="utf-8").splitlines()
+        (REPO_ROOT / "model_runs/log_exact.csv").read_text(encoding="utf-8").splitlines()
     assert json.loads(out.read_text(encoding="utf-8")) == \
-        json.loads((REPO_ROOT / "priors_2026-27_exact.json").read_text(encoding="utf-8"))
+        json.loads((REPO_ROOT / "model_runs/priors_2026-27_exact.json").read_text(encoding="utf-8"))
 
 
 @pytest.mark.skipif(not box_cache_complete(), reason="needs the box-score cache in stats/boxscores/")
 def test_phase6_replay_reproduces_log_sigma_update(tmp_path):
     out, log = tmp_path / "priors.json", tmp_path / "log.csv"
-    update.main(["--replay", "--from", str(REPO_ROOT / "priors_pre_2026-27_sigma-update.json"), "--out", str(out),
+    update.main(["--replay", "--from", str(REPO_ROOT / "model_runs/priors_pre_2026-27_sigma-update.json"), "--out", str(out),
                  "--log", str(log), "--n", "20", "--m", "30", "--sigma-sim", "legacy", "--pace", "off", "--home", "off", "--rest", "off"])
     assert log.read_text(encoding="utf-8").splitlines() == \
-        (REPO_ROOT / "log_sigma-update.csv").read_text(encoding="utf-8").splitlines()
+        (REPO_ROOT / "model_runs/log_sigma-update.csv").read_text(encoding="utf-8").splitlines()
 
 
 @pytest.mark.skipif(not dynamic_model.DEFAULT_CSV.exists(), reason="needs the Kaggle CSV in stats/")
@@ -270,7 +270,7 @@ def test_legacy_training_reproduces_priors_pre_exact(tmp_path):
     dynamic_model.main(["--out", str(out), "--before", "2026-10-03", "--sigma-update", "legacy", "--pace", "off",
                         "--home", "off", "--rest", "off"])
     assert json.loads(out.read_text(encoding="utf-8")) == \
-        json.loads((REPO_ROOT / "priors_pre_2026-27_exact.json").read_text(encoding="utf-8"))
+        json.loads((REPO_ROOT / "model_runs/priors_pre_2026-27_exact.json").read_text(encoding="utf-8"))
 
 
 # ---------------------------------------------------------------------------

@@ -1,5 +1,5 @@
 """
-Tests for the Phase 7 simulation (code/simulation.py, code/fit_sim.py, pace in
+Tests for the Phase 7 simulation (code/simulation.py, code/research/fit_sim.py, pace in
 bayes_update.py / update.py / dynamic_model.py / boxscores.py):
 
   - the factor-correlation estimate recovers a known matrix from simulated games, and
@@ -61,7 +61,8 @@ def sha(path):
 
 def repo_data_hashes():
     """Every priors / log / params file in the repo root."""
-    return {p.name: sha(p) for p in sorted(REPO_ROOT.glob("*.json")) + sorted(REPO_ROOT.glob("*.csv"))}
+    return {str(p.relative_to(REPO_ROOT)): sha(p) for p in sorted(REPO_ROOT.glob("*.json")) + sorted(REPO_ROOT.glob("*.csv"))
+            + sorted((REPO_ROOT / "model_runs").glob("*"))}
 
 
 LEAGUE = {"eFG": 0.54, "TOV": 0.13, "ORB": 0.26, "FTR": 0.21}
@@ -262,7 +263,7 @@ def test_apply_game_updates_pace_only_when_on(phase7_params):
 
 
 def test_season_reset_sets_pace_std(phase7_params):
-    frozen = json.loads((REPO_ROOT / "priors_pre_2026-27_pace.json").read_text(encoding="utf-8"))
+    frozen = json.loads((REPO_ROOT / "model_runs/priors_pre_2026-27_pace.json").read_text(encoding="utf-8"))
     reset = update.reset_priors(frozen, 20)
     for team in frozen:
         if team in NBA_TEAMS:
@@ -420,12 +421,12 @@ def caches_complete(advanced=False):
 def test_switches_off_reproduce_log_sigma_update(tmp_path):
     before = repo_data_hashes()
     out, log = tmp_path / "priors.json", tmp_path / "log.csv"
-    update.main(["--replay", "--from", str(REPO_ROOT / "priors_pre_2026-27_sigma-update.json"), "--out", str(out),
+    update.main(["--replay", "--from", str(REPO_ROOT / "model_runs/priors_pre_2026-27_sigma-update.json"), "--out", str(out),
                  "--log", str(log), "--n", "20", "--m", "30", "--sim-corr", "off", "--pace", "off",
                  "--sigma-sim", "legacy", "--home", "off", "--rest", "off"])
-    assert sha(log) == sha(REPO_ROOT / "log_sigma-update.csv")
+    assert sha(log) == sha(REPO_ROOT / "model_runs/log_sigma-update.csv")
     assert json.loads(out.read_text(encoding="utf-8")) == \
-        json.loads((REPO_ROOT / "priors_2026-27_sigma-update.json").read_text(encoding="utf-8"))
+        json.loads((REPO_ROOT / "model_runs/priors_2026-27_sigma-update.json").read_text(encoding="utf-8"))
     assert repo_data_hashes() == before
 
 
@@ -434,12 +435,12 @@ def test_switches_off_reproduce_log_sigma_update(tmp_path):
 def test_combined_replay_reproduces_log_corr_pace(tmp_path):
     before = repo_data_hashes()
     out, log = tmp_path / "priors.json", tmp_path / "log.csv"
-    update.main(["--replay", "--from", str(REPO_ROOT / "priors_pre_2026-27_pace.json"), "--out", str(out),
+    update.main(["--replay", "--from", str(REPO_ROOT / "model_runs/priors_pre_2026-27_pace.json"), "--out", str(out),
                  "--log", str(log), "--n", "20", "--m", "30", "--sim-corr", "on", "--pace", "on",
                  "--sigma-sim", "fitted", "--home", "off", "--rest", "off"])
-    assert sha(log) == sha(REPO_ROOT / "log_corr-pace.csv")
+    assert sha(log) == sha(REPO_ROOT / "model_runs/log_corr-pace.csv")
     assert json.loads(out.read_text(encoding="utf-8")) == \
-        json.loads((REPO_ROOT / "priors_2026-27_corr-pace.json").read_text(encoding="utf-8"))
+        json.loads((REPO_ROOT / "model_runs/priors_2026-27_corr-pace.json").read_text(encoding="utf-8"))
     assert repo_data_hashes() == before
 
 
@@ -449,9 +450,9 @@ def test_training_with_pace_keeps_the_factors(tmp_path):
     out = tmp_path / "trained.json"
     dynamic_model.main(["--out", str(out), "--before", "2026-10-03", "--pace", "on", "--home", "off", "--rest", "off"])
     trained = json.loads(out.read_text(encoding="utf-8"))
-    assert trained == json.loads((REPO_ROOT / "priors_pre_2026-27_pace.json").read_text(encoding="utf-8"))
+    assert trained == json.loads((REPO_ROOT / "model_runs/priors_pre_2026-27_pace.json").read_text(encoding="utf-8"))
     factors_only = {t: {k: v for k, v in c.items() if k != "pace"} for t, c in trained.items()}
-    assert factors_only == json.loads((REPO_ROOT / "priors_pre_2026-27_sigma-update.json").read_text(encoding="utf-8"))
+    assert factors_only == json.loads((REPO_ROOT / "model_runs/priors_pre_2026-27_sigma-update.json").read_text(encoding="utf-8"))
     assert all("pace" in c for c in trained.values())
     assert repo_data_hashes() == before
 
@@ -474,7 +475,7 @@ def test_fit_sim_reproduces_model_params_and_keeps_sigma(tmp_path):
 
 
 @pytest.mark.parametrize("target", ["priors.json", "applied_games.json", "model_params.json",
-                                    "priors_pre_2026-27.json", "log_sigma-update.csv", "priors_2026-27_corr-pace.json"])
+                                    "model_runs/priors_pre_2026-27.json", "model_runs/log_sigma-update.csv", "model_runs/priors_2026-27_corr-pace.json"])
 def test_phase7_replay_never_overwrites_existing_files(env, tmp_path, target):
     update.run_update()
     before = repo_data_hashes()
@@ -482,6 +483,6 @@ def test_phase7_replay_never_overwrites_existing_files(env, tmp_path, target):
     other = tmp_path / ("x.csv" if real.suffix == ".json" else "x.json")
     out, log = (real, other) if real.suffix == ".json" else (other, real)
     with pytest.raises(SystemExit):
-        update.main(["--replay", "--from", str(REPO_ROOT / "priors_pre_2026-27_pace.json"), "--out", str(out),
+        update.main(["--replay", "--from", str(REPO_ROOT / "model_runs/priors_pre_2026-27_pace.json"), "--out", str(out),
                      "--log", str(log), "--sim-corr", "on", "--pace", "on", "--sigma-sim", "fitted"])
     assert repo_data_hashes() == before

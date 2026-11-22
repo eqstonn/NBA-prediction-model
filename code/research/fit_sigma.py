@@ -2,8 +2,8 @@
 Estimate the game-to-game noise sigma of each four factor from the TRAINING data only and
 save it to model_params.json (read by params.py -> bayes_update.py and simulation.py).
 
-    python code/fit_sigma.py              # Kaggle, 3 years before 2026-10-03 -> model_params.json
-    python code/fit_sigma.py --overwrite  # refit and replace model_params.json
+    python code/research/fit_sigma.py              # Kaggle, 3 years before 2026-10-03 -> model_params.json
+    python code/research/fit_sigma.py --overwrite  # refit and replace model_params.json
 
 No 2026-27 game is used (cutoff 2026-10-03, the start of the 2026-27 preseason), so the
 season stays a fair test.
@@ -22,12 +22,16 @@ The four factors don't interact in the model, so each gets its own sigma: a coar
 (0.005 to 0.200 in 0.005 steps), then 0.0001 steps within +-0.005 of the best.
 At the best sigma the squared standardized residuals average about 1 (a calibration check).
 """
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))   # code/: the model modules this script uses
+
 import argparse
 import json
 import math
 import time
 from datetime import date
-from pathlib import Path
 
 import bayes_update
 import dynamic_model

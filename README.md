@@ -16,6 +16,22 @@ A probabilistic NBA prediction model that evaluates team strength using Bayesian
 * **Pandas** (Data cleaning & ingestion)
 * **JSON** (Lightweight state management)
 
+## Project Layout
+
+```
+code/              the model and the daily pipeline (update, simulation, predictions site)
+code/research/     model fitting, backtests, accuracy report, log comparisons
+model_runs/        preseason ratings, season replays and their prediction logs
+data/              saved betting lines
+reports/           accuracy report vs Vegas and baselines
+scripts/           Windows Task Scheduler install / uninstall
+tests/             pytest suite (runs offline against a fake NBA.com)
+priors.json        the live team ratings
+applied_games.json every game already applied this season
+model_params.json  fitted model constants (noise, home court, rest, pace)
+prediction_log.csv each game's prediction, logged before the result is applied
+```
+
 ## Future Features (v2.0)
 
 * **Automated Daily Updater (ETL):** Integration with `nba_api` to fetch overnight box scores and update the model's saved state via online learning, without retraining historical data.

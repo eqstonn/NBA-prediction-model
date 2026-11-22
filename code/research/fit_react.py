@@ -2,10 +2,10 @@
 Rating reactivity (Phase 10c): diagnose why the live ratings under-react, tune the in-season procedure's
 season reset N and drift M on 2024-25 only, and test the result on 2025-26 and 2026-27.
 
-    python code/fit_react.py --diagnose          # slope by month / rating, one knob at a time (~5 min); writes nothing
-    python code/fit_react.py                     # N x M grid on the 2024-25 backtest -> model_params.json["react"] (~8 min)
-    python code/fit_react.py --overwrite         # refit (replaces the react section)
-    python code/fit_react.py --evaluate --old-log log_pace-home-rest.csv --new-log log_react.csv
+    python code/research/fit_react.py --diagnose          # slope by month / rating, one knob at a time (~5 min); writes nothing
+    python code/research/fit_react.py                     # N x M grid on the 2024-25 backtest -> model_params.json["react"] (~8 min)
+    python code/research/fit_react.py --overwrite         # refit (replaces the react section)
+    python code/research/fit_react.py --evaluate --old-log model_runs/log_pace-home-rest.csv --new-log model_runs/log_react.csv
                                                  # old vs new on 2025-26 (backtest) and 2026-27 (logs); writes nothing
 
 The problem
@@ -57,6 +57,11 @@ Results (2026-11-19)
     2026-27 so far sits 1.2-2.0 SE below what the backtests lead one to expect: inconclusive, not
     contradicted. Re-run the replay + --evaluate as the season goes on (2 s + 40 s).
 """
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))   # code/: the model modules this script uses
+
 import argparse
 import copy
 import json
@@ -64,7 +69,6 @@ import math
 import time
 from concurrent.futures import ProcessPoolExecutor
 from datetime import date
-from pathlib import Path
 
 import numpy as np
 

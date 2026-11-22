@@ -3,7 +3,7 @@ Model parameters for the update (bayes_update.py) and the simulation (simulation
 
 Game-to-game noise sigma, one value per four factor, chosen separately for the two:
 
-  "fitted"  model_params.json["sigma"], estimated by code/fit_sigma.py from the training
+  "fitted"  model_params.json["sigma"], estimated by code/research/fit_sigma.py from the training
             data only (eFG 0.0637, TOV 0.0364, ORB 0.0719, FTR 0.0854).
   "legacy"  the values before Phase 6: the update used 0.05 for every factor, the
             simulation 0.05 / 0.02 / 0.05 / 0.02 (eFG / TOV / ORB / FTR).
@@ -31,7 +31,7 @@ Simulation switches (Phase 7), each "on" or "off" (off = the old simulation):
 
 Defaults: sim_corr off, pace on. Both off with legacy sim sigma and home off reproduces
 log_sigma-update.csv exactly.
-code/fit_sim.py estimates factor_corr, points and pace from the training data only.
+code/research/fit_sim.py estimates factor_corr, points and pace from the training data only.
 
 Home court (Phase 8), "on" or "off", default "on":
 
@@ -39,7 +39,7 @@ Home court (Phase 8), "on" or "off", default "on":
             update and the simulation: the home team's offensive line gets
             home["offense"][f], the away team's offensive line (what the home defense
             allows) gets home["defense"][f]. Neutral-site games get nothing.
-            code/fit_home.py estimates it from the training data only.
+            code/research/fit_home.py estimates it from the training data only.
 
 Rest (Phase 9), "on" or "off", default "on" (live since the rest switch):
 
@@ -47,13 +47,13 @@ Rest (Phase 9), "on" or "off", default "on" (live since the rest switch):
             and the simulation, from both teams' rest (rest.py: "b2b", "1", "2+"): a line
             whose offense team has rest r_o and whose defense team has rest r_d gets
             rest["offense"][r_o][f] + rest["defense"][r_d][f] ("2+" and any category not
-            listed: 0). It adds to the home boost. code/fit_rest.py estimates it from the
+            listed: 0). It adds to the home boost. code/research/fit_rest.py estimates it from the
             training data only (the difference form: defense = -offense, back-to-backs only).
 
 Win-probability calibration (Phase 10b), "on" or "off", default "off":
 
   calib     the simulated win probability P becomes Phi(a * Phi^-1(P)), a = the temperature in
-            model_params.json["calib"] (code/fit_calib.py, fitted on the 2024-25 live-procedure
+            model_params.json["calib"] (code/research/fit_calib.py, fitted on the 2024-25 live-procedure
             backtest only). Since P ~ Phi(projected margin / simulated margin SD), this narrows
             the simulated margin distribution by 1/a for the win % only. It is monotone, so it
             never changes the pick, and the projected scores are untouched. Why it is needed:
@@ -65,7 +65,7 @@ Win-probability calibration (Phase 10b), "on" or "off", default "off":
 Rating reactivity (Phase 10c), "on" or "off", default "off":
 
   react     the in-season procedure's season reset N and per-game drift M come from
-            model_params.json["react"] (code/fit_react.py, fitted on the 2024-25 live-procedure
+            model_params.json["react"] (code/research/fit_react.py, fitted on the 2024-25 live-procedure
             backtest only) instead of the live N=20, M=30 (update.DEFAULT_N / DEFAULT_M). Why:
             in the live procedure actual margins are ~1.11x the projected ones, growing through
             the season (Feb-Apr ~1.25-1.4): the ratings can't keep up with in-season change
@@ -109,7 +109,7 @@ def load_params(path=None) -> dict:
     """model_params.json (re-read only when the file changes)."""
     path = Path(path or PARAMS_PATH)
     if not path.exists():
-        raise FileNotFoundError(f"{path.name} not found; run python code/fit_sigma.py to create it")
+        raise FileNotFoundError(f"{path.name} not found; run python code/research/fit_sigma.py to create it")
     key = (str(path.resolve()), path.stat().st_mtime_ns)
     if key not in _cache:
         _cache.clear()

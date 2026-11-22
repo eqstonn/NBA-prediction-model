@@ -3,8 +3,8 @@ Estimate the rest effect (back-to-backs) from the TRAINING data only and save it
 model_params.json["rest"] (read by params.py -> update.py / dynamic_model.py /
 simulation.py with --rest on). Every other section is kept as it is.
 
-    python code/fit_rest.py              # Kaggle, 3 years before 2026-10-03 -> model_params.json
-    python code/fit_rest.py --overwrite  # refit and replace the "rest" section
+    python code/research/fit_rest.py              # Kaggle, 3 years before 2026-10-03 -> model_params.json
+    python code/research/fit_rest.py --overwrite  # refit and replace the "rest" section
 
 No 2026-27 game is used. Rest comes from NBA.com's schedules of the training seasons
 (rest.py, cached in stats/schedules/): "b2b" (0 days off), "1", "2+" (and every opener),
@@ -42,12 +42,16 @@ held-out check (fit on the first two seasons, score the third).
 Pace: the same fit for game possessions, shift = p[r_a] + p[r_b] (both teams share the
 possessions, so there is no difference form). Saved only if it is meaningful.
 """
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))   # code/: the model modules this script uses
+
 import argparse
 import json
 import math
 import time
 from datetime import date
-from pathlib import Path
 
 import numpy as np
 
@@ -341,7 +345,7 @@ def main(argv=None):
         parser.error(f"--before must be on or before {dynamic_model.TRAINING_CUTOFF}: 2026-27 games are the test set")
     out = Path(args.params)
     if not out.exists():
-        parser.error(f"{out.name} not found; run python code/fit_sigma.py first (the fit uses its sigma)")
+        parser.error(f"{out.name} not found; run python code/research/fit_sigma.py first (the fit uses its sigma)")
     model_params = json.loads(out.read_text(encoding="utf-8"))
     if "rest" in model_params and not args.overwrite:
         parser.error(f"{out.name} already has a rest section; pass --overwrite to refit")

@@ -3,12 +3,12 @@ In-season updates to priors.json.
 
     python code/update.py --start-season          # reset priors for the new season (N=20) from the live preseason file
     python code/update.py --start-season --n 10   # looser priors: worth 10 games of evidence
-    python code/update.py --start-season --from priors_pre_2026-27.json --pace off --rest off
+    python code/update.py --start-season --from model_runs/priors_pre_2026-27.json --pace off --rest off
                                                   # reset from the frozen snapshot (no team paces)
     python code/update.py --update                # apply every finished, not-yet-applied game
     python code/update.py --update --through 2026-11-01 --limit 20   # stop at a date / after 20 games
     python code/update.py --update --lines off    # same, without saving betting lines (lines.py)
-    python code/update.py --replay --from priors_pre_2026-27.json --out priors_x.json --log log_x.csv
+    python code/update.py --replay --from model_runs/priors_pre_2026-27.json --out priors_x.json --log log_x.csv
                                                   # rebuild the season into another file (model experiments)
     python code/update.py --trial 5               # dry run: first 5 games of the season, writes nothing
     python code/update.py --trial 5 --m 20        # same with more drift per game (tau = 0.1/20)
@@ -108,7 +108,7 @@ request fails, it prints a warning and the update goes on as usual.
 
 --replay rebuilds the season into another file: season reset from --from, then every
 game in applied_games.json oldest first, each predicted + logged into --log before it is
-applied. It writes only --out and --log. Compare logs with code/compare.py.
+applied. It writes only --out and --log. Compare logs with code/research/compare.py.
 """
 import argparse
 import copy
@@ -133,9 +133,10 @@ from predict import predict_game
 from schedule import NBA_TEAMS
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-FROZEN_PRIORS_PATH = REPO_ROOT / "priors_pre_2026-27.json"  # READ-ONLY, never write
-START_PRIORS_PATH = REPO_ROOT / "priors_pre_2026-27_pace-home-rest.json"   # live preseason priors, READ-ONLY
-PACE_HOME_PRIORS_PATH = REPO_ROOT / "priors_pre_2026-27_pace-home.json"   # previous live preseason priors, READ-ONLY
+RUNS_DIR = REPO_ROOT / "model_runs"                         # preseason priors, replays and their logs
+FROZEN_PRIORS_PATH = RUNS_DIR / "priors_pre_2026-27.json"  # READ-ONLY, never write
+START_PRIORS_PATH = RUNS_DIR / "priors_pre_2026-27_pace-home-rest.json"   # live preseason priors, READ-ONLY
+PACE_HOME_PRIORS_PATH = RUNS_DIR / "priors_pre_2026-27_pace-home.json"   # previous live preseason priors, READ-ONLY
 READ_ONLY_PATHS = (FROZEN_PRIORS_PATH, START_PRIORS_PATH, PACE_HOME_PRIORS_PATH)
 PRIORS_PATH = REPO_ROOT / "priors.json"
 APPLIED_GAMES_PATH = REPO_ROOT / "applied_games.json"

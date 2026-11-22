@@ -1,6 +1,6 @@
 # Accuracy report: the live model vs Vegas and simple baselines
 
-Generated 2026-11-19 by `python code/report.py`. Live model as in `params.py`: exact engine, fitted σ in the update and the simulation, team paces, home-court boost, rest (back-to-backs), 10,000-draw simulation; win-probability calibration (Phase 10b) **off**, rating reactivity (Phase 10c) **off**.
+Generated 2026-11-19 by `python code/research/report.py`. Live model as in `params.py`: exact engine, fitted σ in the update and the simulation, team paces, home-court boost, rest (back-to-backs), 10,000-draw simulation; win-probability calibration (Phase 10b) **off**, rating reactivity (Phase 10c) **off**.
 
 ## Summary
 
@@ -131,7 +131,7 @@ The same seasons predicted from the training pass (no season reset, no drift), t
 
 ### With Vegas closing lines (0 games)
 
-No 2026-27 game has both a prediction and a closing line yet. Lines are saved from 2026-11-19 on (each `update.py --update` and `python code/lines.py` run); the games enter the prediction log when `--update` applies them, so this section fills in over the season. Re-run `python code/report.py` to update it.
+No 2026-27 game has both a prediction and a closing line yet. Lines are saved from 2026-11-19 on (each `update.py --update` and `python code/lines.py` run); the games enter the prediction log when `--update` applies them, so this section fills in over the season. Re-run `python code/research/report.py` to update it.
 
 ### All logged games, model vs simple baselines (210 games, no Vegas)
 

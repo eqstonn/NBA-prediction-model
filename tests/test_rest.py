@@ -1,5 +1,5 @@
 """
-Tests for rest days and back-to-backs (Phase 9: code/rest.py, code/fit_rest.py, the "rest"
+Tests for rest days and back-to-backs (Phase 9: code/rest.py, code/research/fit_rest.py, the "rest"
 switch in params.py / update.py / dynamic_model.py / simulation.py / predict.py /
 build_site.py / train_calibration.py):
 
@@ -46,10 +46,10 @@ FACTORS = params.FACTORS
 GAMES = json.loads((REPO_ROOT / "tests" / "fixtures" / "games_2026-27_first5.json").read_text(encoding="utf-8"))
 EFFECTS = {"offense": {"b2b": {"eFG": -0.01, "TOV": 0.002, "ORB": -0.004, "FTR": -0.001}},
            "defense": {"b2b": {"eFG": 0.01, "TOV": -0.002, "ORB": 0.004, "FTR": 0.001}}}
-PRE = REPO_ROOT / "priors_pre_2026-27_pace-home.json"
-PRE_REST = REPO_ROOT / "priors_pre_2026-27_pace-home-rest.json"
-REPLAY_REST = REPO_ROOT / "priors_2026-27_pace-home-rest.json"
-LOG_REST = REPO_ROOT / "log_pace-home-rest.csv"
+PRE = REPO_ROOT / "model_runs/priors_pre_2026-27_pace-home.json"
+PRE_REST = REPO_ROOT / "model_runs/priors_pre_2026-27_pace-home-rest.json"
+REPLAY_REST = REPO_ROOT / "model_runs/priors_2026-27_pace-home-rest.json"
+LOG_REST = REPO_ROOT / "model_runs/log_pace-home-rest.csv"
 A, B, C = "1610612738", "1610612752", "1610612765"   # BOS, NYK, DET
 
 
@@ -58,7 +58,8 @@ def sha(path):
 
 
 def repo_data_hashes():
-    return {p.name: sha(p) for p in sorted(REPO_ROOT.glob("*.json")) + sorted(REPO_ROOT.glob("*.csv"))}
+    return {str(p.relative_to(REPO_ROOT)): sha(p) for p in sorted(REPO_ROOT.glob("*.json")) + sorted(REPO_ROOT.glob("*.csv"))
+            + sorted((REPO_ROOT / "model_runs").glob("*"))}
 
 
 def load(path):
@@ -479,8 +480,8 @@ def test_rest_off_reproduces_the_pace_home_model(tmp_path):
     out, log = tmp_path / "priors.json", tmp_path / "log.csv"
     update.main(["--replay", "--from", str(PRE), "--out", str(out), "--log", str(log), "--n", "20", "--m", "30",
                  "--rest", "off"])
-    assert sha(log) == sha(REPO_ROOT / "log_pace-home.csv")
-    assert load(out) == load(REPO_ROOT / "priors_2026-27_pace-home.json")
+    assert sha(log) == sha(REPO_ROOT / "model_runs/log_pace-home.csv")
+    assert load(out) == load(REPO_ROOT / "model_runs/priors_2026-27_pace-home.json")
     assert repo_data_hashes() == before
 
 
@@ -533,8 +534,8 @@ def test_fit_rest_reproduces_model_params_and_keeps_the_rest(tmp_path):
 
 
 @pytest.mark.parametrize("target", ["priors.json", "applied_games.json", "model_params.json",
-                                    "priors_pre_2026-27_pace-home-rest.json", "priors_2026-27_pace-home-rest.json",
-                                    "log_pace-home-rest.csv", "log_pace-home.csv", "priors_2026-27_pace-home.json"])
+                                    "model_runs/priors_pre_2026-27_pace-home-rest.json", "model_runs/priors_2026-27_pace-home-rest.json",
+                                    "model_runs/log_pace-home-rest.csv", "model_runs/log_pace-home.csv", "model_runs/priors_2026-27_pace-home.json"])
 def test_rest_replay_never_overwrites_existing_files(env, tmp_path, target):
     update.run_update()
     before = repo_data_hashes()
@@ -546,8 +547,8 @@ def test_rest_replay_never_overwrites_existing_files(env, tmp_path, target):
     assert repo_data_hashes() == before
 
 
-@pytest.mark.parametrize("name", ["priors.json", "applied_games.json", "model_params.json", "priors_pre_2026-27.json",
-                                  "priors_pre_2026-27_pace-home.json", "priors_pre_2026-27_pace-home-rest.json"])
+@pytest.mark.parametrize("name", ["priors.json", "applied_games.json", "model_params.json", "model_runs/priors_pre_2026-27.json",
+                                  "model_runs/priors_pre_2026-27_pace-home.json", "model_runs/priors_pre_2026-27_pace-home-rest.json"])
 def test_rest_training_refuses_protected_outputs(name):
     before = repo_data_hashes()
     with pytest.raises(SystemExit):

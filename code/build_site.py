@@ -7,7 +7,7 @@ Build the predictions website for this week's NBA games.
     Defaults = the live model (params.py): fitted sim sigma, --pace on, --sim-corr off, --home on,
     --rest on; needs priors with team paces (priors.json has them) and each team's rest, taken
     from NBA.com's season schedule (the stats/schedules/ cache, downloaded if missing).
-    python code/build_site.py --rest off --priors priors_2026-27_pace-home.json   # the previous live model
+    python code/build_site.py --rest off --priors model_runs/priors_2026-27_pace-home.json   # the previous live model
     python code/build_site.py --sigma-sim legacy --pace off --home off --rest off  # the Phase 6 simulation
     python code/build_site.py --sim-corr on                              # Phase 7 correlated factors
     python code/build_site.py --injuries off                             # no injury report (Phase 12)

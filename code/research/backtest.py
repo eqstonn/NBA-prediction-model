@@ -1,7 +1,7 @@
 """
 Live-procedure backtest (Phase 10): the training seasons run exactly the way 2026-27 is run live.
 
-    python code/backtest.py                  # 2024-25 and 2025-26: prints accuracy, Brier, margin MAE per season (~1 min)
+    python code/research/backtest.py                  # 2024-25 and 2025-26: prints accuracy, Brier, margin MAE per season (~1 min)
 
 For each season S starting in year Y (2024-25: Y = 2024):
   1. Preseason priors: the live training recipe (dynamic_model.train_priors with the live defaults:
@@ -28,6 +28,11 @@ Reads the Kaggle CSV and the cached NBA.com schedules (stats/schedules/; the pre
 also need 2021-22's and 2022-23's, downloaded once for their neutral-site / rest flags). Writes
 nothing.
 """
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))   # code/: the model modules this script uses
+
 import argparse
 import time
 

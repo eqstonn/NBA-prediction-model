@@ -414,7 +414,8 @@ def test_dry_run_changes_no_files(denv, monkeypatch, capsys, args):
 
 def test_dry_run_on_the_real_repo_changes_no_files(monkeypatch, capsys):
     refuse_network(monkeypatch)
-    watched = sorted(REPO_ROOT.glob("*.json")) + sorted(REPO_ROOT.glob("*.csv")) + sorted((REPO_ROOT / "data").glob("*"))
+    watched = (sorted(REPO_ROOT.glob("*.json")) + sorted(REPO_ROOT.glob("*.csv")) + sorted((REPO_ROOT / "data").glob("*"))
+               + sorted((REPO_ROOT / "model_runs").glob("*")))
     before = {p: sha(p) for p in watched}
     logs_before = sorted((REPO_ROOT / "logs").rglob("*")) if (REPO_ROOT / "logs").exists() else None
     for args in (["--dry-run"], ["--pregame", "--dry-run"]):

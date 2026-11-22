@@ -1,6 +1,6 @@
 """
 Tests for the betting lines (Phase 10a): code/lines.py (The Odds API snapshots), its hook in
-update.py --update (--lines), and code/historical_lines.py (the training seasons' lines).
+update.py --update (--lines), and code/research/historical_lines.py (the training seasons' lines).
 
 The Odds API is never called: conftest.py's autouse fixture removes ODDS_API_KEY, makes
 lines._download_odds raise, and points the lines files at a temp folder; the tests here swap in

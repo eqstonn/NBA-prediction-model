@@ -29,7 +29,7 @@ import lines
 import predlog
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-LIVE_LOGS = [REPO_ROOT / "log_pace-home-rest.csv", REPO_ROOT / "prediction_log.csv"]   # = report.LIVE_LOGS
+LIVE_LOGS = [REPO_ROOT / "model_runs" / "log_pace-home-rest.csv", REPO_ROOT / "prediction_log.csv"]   # = report.LIVE_LOGS
 REPORT_PATH = REPO_ROOT / "reports" / "accuracy_report.md"
 RECENT = 10
 DAYS = 7

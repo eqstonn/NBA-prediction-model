@@ -1,8 +1,8 @@
 """
 Accuracy report (Phase 10): the live model vs Vegas and two simple baselines.
 
-    python code/report.py                      # -> reports/accuracy_report.md + reports/calibration.png (~1 min)
-    python code/report.py --betting-csv path/to/nba_2008-2026.csv
+    python code/research/report.py                      # -> reports/accuracy_report.md + reports/calibration.png (~1 min)
+    python code/research/report.py --betting-csv path/to/nba_2008-2026.csv
 
 Reads only: the Kaggle training CSV, the Kaggle betting CSV (historical_lines.py), the prediction
 logs (log_pace-home-rest.csv, prediction_log.csv) and data/lines_2026-27.csv. Writes only the two
@@ -47,12 +47,16 @@ Metrics (per predictor, on the same games)
   calibration   confidence (P of the pick) vs accuracy in bins
 Paired differences vs Vegas are means of the per-game differences with SE = SD / sqrt(n).
 """
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))   # code/: the model modules this script uses
+
 import argparse
 import hashlib
 import math
 from collections import defaultdict
 from datetime import date
-from pathlib import Path
 
 import numpy as np
 
@@ -65,11 +69,11 @@ import predlog
 import train_calibration
 from boxscores import season_of
 
-REPO_ROOT = Path(__file__).resolve().parent.parent
+REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 REPORT_DIR = REPO_ROOT / "reports"
 REPORT_PATH = REPORT_DIR / "accuracy_report.md"
 CHART_NAME = "calibration.png"
-LIVE_LOGS = [REPO_ROOT / "log_pace-home-rest.csv", REPO_ROOT / "prediction_log.csv"]
+LIVE_LOGS = [REPO_ROOT / "model_runs" / "log_pace-home-rest.csv", REPO_ROOT / "prediction_log.csv"]
 EPS = 1e-4
 BIN_EDGES = (0.5, 0.55, 0.6, 0.65, 0.7, 0.75, 0.8, 0.9, 1.0)
 LIVE_VARIANT = "live"
@@ -647,7 +651,7 @@ def write_report(train: dict, season: dict, out_path: Path, betting_csv: Path, l
     proc = train["procedures"]
     L = []
     L.append("# Accuracy report: the live model vs Vegas and simple baselines\n")
-    L.append(f"Generated {date.today().isoformat()} by `python code/report.py`. Live model as in `params.py`: "
+    L.append(f"Generated {date.today().isoformat()} by `python code/research/report.py`. Live model as in `params.py`: "
              f"exact engine, fitted σ in the update and the simulation, team paces, home-court boost, rest "
              f"(back-to-backs), 10,000-draw simulation; win-probability calibration (Phase 10b) "
              f"**{train.get('calib', params.DEFAULT_CALIB_MODE)}**, rating reactivity (Phase 10c) "
@@ -765,7 +769,7 @@ def write_report(train: dict, season: dict, out_path: Path, betting_csv: Path, l
         L.append("No 2026-27 game has both a prediction and a closing line yet. Lines are saved from 2026-11-19 on "
                  "(each `update.py --update` and `python code/lines.py` run); the games enter the prediction log "
                  "when `--update` applies them, so this section fills in over the season. Re-run "
-                 "`python code/report.py` to update it.\n")
+                 "`python code/research/report.py` to update it.\n")
     L.append(f"### All logged games, model vs simple baselines ({s_all['n']} games, no Vegas)\n")
     if s_all["n"]:
         L.append(metrics_table(s_all["metrics"]) + "\n")
@@ -832,7 +836,7 @@ def main(argv=None):
                              f"{params.DEFAULT_REACT_MODE}")
     args = parser.parse_args(argv)
     if not Path(args.betting_csv).exists():
-        parser.error(f"{args.betting_csv} not found; see code/historical_lines.py for the download")
+        parser.error(f"{args.betting_csv} not found; see code/research/historical_lines.py for the download")
     if Path(args.out).suffix != ".md":
         parser.error("--out must be a .md file")
     if args.calib != params.DEFAULT_CALIB_MODE and args.log == [str(p) for p in LIVE_LOGS]:

@@ -3,8 +3,8 @@ Estimate the home-court boost from the TRAINING data only and save it in
 model_params.json["home"] (read by params.py -> bayes_update.py via update.py /
 dynamic_model.py, and simulation.py). Every other section is kept as it is.
 
-    python code/fit_home.py              # Kaggle, 3 years before 2026-10-03 -> model_params.json
-    python code/fit_home.py --overwrite  # refit and replace the "home" section
+    python code/research/fit_home.py              # Kaggle, 3 years before 2026-10-03 -> model_params.json
+    python code/research/fit_home.py --overwrite  # refit and replace the "home" section
 
 No 2026-27 game is used. Neutral-site games (boxscores.neutral_flags, from NBA.com's
 schedules of the training seasons) and All-Star games get no boost.
@@ -34,12 +34,16 @@ forecast N((m_o + m_d)/2 + boost, (s_o^2 + s_d^2)/4 + sigma^2). The factors don'
 so each gets its own delta: grid -0.04 to 0.04 in steps of 0.002, then 0.0001 steps within
 +-0.002 of the best. The standard error comes from the curvature of the log-likelihood.
 """
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))   # code/: the model modules this script uses
+
 import argparse
 import json
 import math
 import time
 from datetime import date
-from pathlib import Path
 
 import bayes_update
 import dynamic_model
@@ -140,7 +144,7 @@ def main(argv=None):
         parser.error(f"--before must be on or before {dynamic_model.TRAINING_CUTOFF}: 2026-27 games are the test set")
     out = Path(args.params)
     if not out.exists():
-        parser.error(f"{out.name} not found; run python code/fit_sigma.py first (the fit uses its sigma)")
+        parser.error(f"{out.name} not found; run python code/research/fit_sigma.py first (the fit uses its sigma)")
     model_params = json.loads(out.read_text(encoding="utf-8"))
     if "home" in model_params and not args.overwrite:
         parser.error(f"{out.name} already has a home section; pass --overwrite to refit")

@@ -21,9 +21,9 @@ sys.path.insert(0, str(REPO_ROOT / "code"))
 import update  # noqa: E402
 from schedule import NBA_TEAMS  # noqa: E402
 
-FROZEN = REPO_ROOT / "priors_pre_2026-27.json"
-SOURCE = REPO_ROOT / "priors_pre_2026-27_pace-home-rest.json"   # --start-season's default source
-PACE_HOME = REPO_ROOT / "priors_pre_2026-27_pace-home.json"       # the previous one, also read-only
+FROZEN = REPO_ROOT / "model_runs/priors_pre_2026-27.json"
+SOURCE = REPO_ROOT / "model_runs/priors_pre_2026-27_pace-home-rest.json"   # --start-season's default source
+PACE_HOME = REPO_ROOT / "model_runs/priors_pre_2026-27_pace-home.json"       # the previous one, also read-only
 
 
 def sha256(path):

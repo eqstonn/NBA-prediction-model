@@ -36,7 +36,7 @@ from state_manager import default_priors  # noqa: E402
 
 LEGACY = params.LEGACY_UPDATE_SIGMA   # sigma = 0.05 for every factor, the numbers the hand calculations use
 
-FROZEN = REPO_ROOT / "priors_pre_2026-27.json"
+FROZEN = REPO_ROOT / "model_runs/priors_pre_2026-27.json"
 GAMES = json.loads((REPO_ROOT / "tests" / "fixtures" / "games_2026-27_first5.json").read_text(encoding="utf-8"))
 FACTORS = bayes_update.FACTORS
 SIDES = ("offense", "defense")
@@ -380,7 +380,7 @@ def test_training_all_history_keeps_old_games_but_not_this_season(tmp_path):
     assert_same_priors(trained, expected_training([TRAINING_ROWS[0], TRAINING_ROWS[1], TRAINING_ROWS[3]]))
 
 
-@pytest.mark.parametrize("name", ["priors_pre_2026-27.json", "priors_pre_2026-27_pace-home.json", "priors.json",
+@pytest.mark.parametrize("name", ["model_runs/priors_pre_2026-27.json", "model_runs/priors_pre_2026-27_pace-home.json", "priors.json",
                                   "applied_games.json"])
 def test_training_refuses_to_overwrite_protected_files(tmp_path, name):
     csv = tmp_path / "games.csv"
@@ -428,7 +428,7 @@ def test_pytensor_flags_set_before_pymc_import(module):
 
 
 def test_flags_line_comes_before_every_pymc_import():
-    for path in CODE_DIR.glob("*.py"):
+    for path in CODE_DIR.rglob("*.py"):
         lines = path.read_text(encoding="utf-8").splitlines()
         imports = [i for i, line in enumerate(lines) if re.match(r"\s*(import|from)\s+(pymc|pytensor)\b", line)]
         if not imports:

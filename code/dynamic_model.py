@@ -3,8 +3,8 @@ TRAINING: run the Kaggle games through the Bayesian update, one row at a time, i
 new priors file.
 
     python code/dynamic_model.py --out x.json --before 2026-10-03     # the live defaults: paces + home boost + rest
-    python code/dynamic_model.py --out x.json --before 2026-10-03 --rest off   # = priors_pre_2026-27_pace-home.json
-    python code/dynamic_model.py --out x.json --before 2026-10-03 --pace off --home off --rest off   # = priors_pre_2026-27_sigma-update.json
+    python code/dynamic_model.py --out x.json --before 2026-10-03 --rest off   # = model_runs/priors_pre_2026-27_pace-home.json
+    python code/dynamic_model.py --out x.json --before 2026-10-03 --pace off --home off --rest off   # = model_runs/priors_pre_2026-27_sigma-update.json
     python code/dynamic_model.py --out x.json --before 2026-10-03 --years 5 --engine pymc
     python code/dynamic_model.py --out x.json --before 2026-10-03 --all-history
 
@@ -58,9 +58,10 @@ CSV_LOCATIONS = [REPO_ROOT / "stats" / "TeamStatisticsExtended.csv",
                  REPO_ROOT / "stats" / "NBA-DataSet" / "TeamStatisticsExtended.csv"]   # loose, or the unzipped Kaggle folder
 DEFAULT_CSV = next((p for p in CSV_LOCATIONS if p.exists()), CSV_LOCATIONS[0])
 # never written, even with --overwrite
-PROTECTED = [REPO_ROOT / name for name in
-             ("priors_pre_2026-27.json", "priors_pre_2026-27_pace-home.json", "priors_pre_2026-27_pace-home-rest.json",
-              "priors.json", "applied_games.json", "priors_2026-27_base.json", "model_params.json")]
+RUNS_DIR = REPO_ROOT / "model_runs"
+PROTECTED = ([RUNS_DIR / name for name in ("priors_pre_2026-27.json", "priors_pre_2026-27_pace-home.json",
+                                          "priors_pre_2026-27_pace-home-rest.json", "priors_2026-27_base.json")]
+             + [REPO_ROOT / name for name in ("priors.json", "applied_games.json", "model_params.json")])
 TRAINING_CUTOFF = "2026-10-03"   # first day of the 2026-27 preseason (see the module docstring)
 TRAINING_TAU = 0.0
 CHECKPOINT_EVERY = 50   # rows, pymc engine only

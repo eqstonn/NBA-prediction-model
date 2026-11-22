@@ -28,12 +28,12 @@ python code/build_site.py --start 2026-11-16 --days 7    # custom window
 python code/build_site.py --priors other_priors.json     # or set $env:NBA_PRIORS
 python code/simulation.py                                # quick CLI sim of 3 hard-coded matchups
 python code/dynamic_model.py --out x.json --before 2026-10-03     # TRAINING into a NEW file with the live defaults (paces + home boost + rest; 3 years before the cutoff, ~1 s)
-python code/dynamic_model.py --out x.json --before 2026-10-03 --pace off --home off --sigma-update legacy   # = priors_pre_2026-27_exact.json
+python code/dynamic_model.py --out x.json --before 2026-10-03 --pace off --home off --sigma-update legacy   # = model_runs/priors_pre_2026-27_exact.json
 python code/dynamic_model.py --out x.json --before 2026-10-03 --all-history --engine pymc   # every game before the cutoff, sampled (hours)
 python code/state_manager.py                             # DESTRUCTIVE: resets priors.json to flat league-average defaults
-python code/update.py --start-season                     # new season: priors.json <- priors_pre_2026-27_pace-home-rest.json, std 0.1/sqrt(20); clears applied_games.json
+python code/update.py --start-season                     # new season: priors.json <- model_runs/priors_pre_2026-27_pace-home-rest.json, std 0.1/sqrt(20); clears applied_games.json
 python code/update.py --start-season --n 10              # same, prior worth N=10 games (std 0.1/sqrt(10))
-python code/update.py --start-season --from priors_pre_2026-27.json --pace off   # reset from the frozen snapshot (no paces)
+python code/update.py --start-season --from model_runs/priors_pre_2026-27.json --pace off   # reset from the frozen snapshot (no paces)
 python code/update.py --update                           # apply every finished, not-yet-applied 2026-27 game (saves after each game)
 python code/update.py --update --through 2026-11-01 --limit 20   # stop at a date / after N games
 python code/update.py --update --lines off               # same without saving betting lines (default on; needs $env:ODDS_API_KEY)
@@ -45,32 +45,32 @@ python code/injuries.py                                  # Phase 12: fetch the i
 python code/build_site.py --injuries off                 # site without injury warnings; --key-top 5 --key-mpg 25 --injury-days 2 are the defaults; --seed N = same win % every build
 python code/lines.py                                     # one betting-lines snapshot of upcoming games -> data/lines_2026-27.csv (1 Odds API request)
 python code/lines.py --closing                           # print each finished game's closing line (no request)
-python code/historical_lines.py                          # match stats/betting/nba_2008-2026.csv (Kaggle) to the training games; --out to save
-python code/report.py                                    # accuracy report vs Vegas + baselines -> reports/accuracy_report.md + calibration.png (~1.5 min)
-python code/backtest.py                                  # live-procedure backtest of 2024-25 + 2025-26 (prints accuracy / Brier per season, ~1 min)
-python code/fit_calib.py --diagnose                      # Phase 10b: where the underconfidence comes from (~3 min, writes nothing)
-python code/fit_calib.py --overwrite                     # refit the win-probability temperature on 2024-25 -> model_params.json["calib"] (~25 s)
-python code/fit_calib.py --evaluate --old-log log_pace-home-rest.csv --new-log log_calib.csv   # test on 2025-26 + 2026-27
-python code/update.py --replay --from priors_pre_2026-27_pace-home-rest.json --out x.json --log x.csv --calib on   # = log_calib.csv
-python code/fit_react.py --diagnose                      # Phase 10c: why the ratings under-react (~7 min, writes nothing)
-python code/fit_react.py --overwrite                     # refit N, M (grid) + the react calibration temperature on 2024-25 -> model_params.json["react"] (~8 min)
-python code/fit_react.py --evaluate --old-log log_pace-home-rest.csv --new-log log_react.csv   # test on 2025-26 + 2026-27 (~40 s)
-python code/update.py --replay --react on --from priors_pre_2026-27_pace-home-rest.json --out x.json --log x.csv   # = log_react.csv
+python code/research/historical_lines.py                          # match stats/betting/nba_2008-2026.csv (Kaggle) to the training games; --out to save
+python code/research/report.py                                    # accuracy report vs Vegas + baselines -> reports/accuracy_report.md + calibration.png (~1.5 min)
+python code/research/backtest.py                                  # live-procedure backtest of 2024-25 + 2025-26 (prints accuracy / Brier per season, ~1 min)
+python code/research/fit_calib.py --diagnose                      # Phase 10b: where the underconfidence comes from (~3 min, writes nothing)
+python code/research/fit_calib.py --overwrite                     # refit the win-probability temperature on 2024-25 -> model_params.json["calib"] (~25 s)
+python code/research/fit_calib.py --evaluate --old-log model_runs/log_pace-home-rest.csv --new-log model_runs/log_calib.csv   # test on 2025-26 + 2026-27
+python code/update.py --replay --from model_runs/priors_pre_2026-27_pace-home-rest.json --out x.json --log x.csv --calib on   # = model_runs/log_calib.csv
+python code/research/fit_react.py --diagnose                      # Phase 10c: why the ratings under-react (~7 min, writes nothing)
+python code/research/fit_react.py --overwrite                     # refit N, M (grid) + the react calibration temperature on 2024-25 -> model_params.json["react"] (~8 min)
+python code/research/fit_react.py --evaluate --old-log model_runs/log_pace-home-rest.csv --new-log model_runs/log_react.csv   # test on 2025-26 + 2026-27 (~40 s)
+python code/update.py --replay --react on --from model_runs/priors_pre_2026-27_pace-home-rest.json --out x.json --log x.csv   # = model_runs/log_react.csv
 python code/update.py --trial 5                          # DRY RUN: first 5 games of 2026-27 in memory; prints mean changes + timing, writes nothing
 python code/update.py --trial 5 --m 20                   # same with per-game drift tau = 0.1/20 (default M=30)
-python code/update.py --replay --from priors_pre_2026-27_pace-home-rest.json --out x.json --log x.csv
+python code/update.py --replay --from model_runs/priors_pre_2026-27_pace-home-rest.json --out x.json --log x.csv
                                                          # rebuild the season into another file with the live defaults (= log_pace-home-rest.csv);
                                                          # never touches priors.json/applied_games.json
-python code/compare.py log_base.csv log_other.csv        # side-by-side accuracy of 2+ prediction logs
-python code/fit_sigma.py --overwrite                     # refit per-factor noise sigma on the training data -> model_params.json (~45 s)
-python code/fit_sim.py --overwrite                       # refit factor correlation, points formula, pace sigma -> model_params.json (~5 s)
-python code/fit_home.py --overwrite                      # refit the home-court boost -> model_params.json["home"] (~15 s)
-python code/fit_rest.py --overwrite                      # refit the rest (back-to-back) effect -> model_params.json["rest"] (~3 s)
-python code/dynamic_model.py --out x.json --before 2026-10-03 --rest off   # = priors_pre_2026-27_pace-home.json (the previous live model)
-python code/update.py --replay --from priors_pre_2026-27_pace-home.json --out x.json --log x.csv --rest off   # = log_pace-home.csv
-python code/train_calibration.py --variants old-live live --home off on   # old vs new live simulation on ~2,600 training games (~40 s)
-python code/train_calibration.py --home off on           # every simulation variant (~2 min)
-python code/train_calibration.py --variants live --rest off on   # the live model without / with rest (~30 s)
+python code/research/compare.py model_runs/log_base.csv log_other.csv        # side-by-side accuracy of 2+ prediction logs
+python code/research/fit_sigma.py --overwrite                     # refit per-factor noise sigma on the training data -> model_params.json (~45 s)
+python code/research/fit_sim.py --overwrite                       # refit factor correlation, points formula, pace sigma -> model_params.json (~5 s)
+python code/research/fit_home.py --overwrite                      # refit the home-court boost -> model_params.json["home"] (~15 s)
+python code/research/fit_rest.py --overwrite                      # refit the rest (back-to-back) effect -> model_params.json["rest"] (~3 s)
+python code/dynamic_model.py --out x.json --before 2026-10-03 --rest off   # = model_runs/priors_pre_2026-27_pace-home.json (the previous live model)
+python code/update.py --replay --from model_runs/priors_pre_2026-27_pace-home.json --out x.json --log x.csv --rest off   # = model_runs/log_pace-home.csv
+python code/research/train_calibration.py --variants old-live live --home off on   # old vs new live simulation on ~2,600 training games (~40 s)
+python code/research/train_calibration.py --home off on           # every simulation variant (~2 min)
+python code/research/train_calibration.py --variants live --rest off on   # the live model without / with rest (~30 s)
 # LIVE DEFAULTS everywhere (params.py): --engine exact, --sigma-update fitted, --sigma-sim fitted, --pace on,
 #        --sim-corr off, --home on, --rest on. They need priors with team paces (priors.json,
 #        priors_pre_2026-27_pace-home-rest.json) and each team's rest (NBA.com's schedules, stats/schedules/).
@@ -96,6 +96,13 @@ No linter or build step. The repo is on GitHub (`eqstonn/NBA-prediction-model`).
 ## Architecture
 
 All code is in `code/` as flat scripts that import each other by bare module name (`from data_prep import ...`). Run them as `python code/<file>.py`, not with `-m`.
+
+**Repo layout:**
+- `code/`: the model and the live pipeline (everything the daily run, `--update`, training and the site use).
+- `code/research/`: one-off research and evaluation scripts: `fit_*.py`, `backtest.py`, `report.py`, `compare.py`, `train_calibration.py`, `historical_lines.py`. Each starts with `sys.path.insert(0, <code/>)` so it can import the model modules; run them as `python code/research/<file>.py`. Nothing in `code/` imports them (keep it that way); the tests put both folders on `sys.path` (`tests/fake_nba.py`).
+- Repo root: only the live state, `priors.json`, `applied_games.json`, `model_params.json`, `prediction_log.csv`.
+- `model_runs/`: every other priors file and prediction log: the preseason trainings `priors_pre_2026-27*.json` (incl. the frozen snapshot and `--start-season`'s source), the season replays `priors_2026-27_*.json` and their logs `log_*.csv` (incl. `log_pace-home-rest.csv`, the live log the site and report read). Wherever this file names one of them, it lives there (`update.RUNS_DIR`, `dynamic_model.RUNS_DIR`). Write new experiment outputs there too (`--out model_runs/x.json --log model_runs/x.csv`).
+- **Replay tests and the season:** the `test_*replay*reproduces*` tests replay every game in the real `applied_games.json` and compare with the 210-game logs, so they fail once more games are applied (236 since 2026-11-21's daily run). Replaying only the first 210 games still reproduces them byte for byte (checked 2026-11-21 after the move).
 
 **Training path:** `data_prep.py` → `dynamic_model.py` → a new priors file
 - `data_prep.py` reads the Kaggle `TeamStatisticsExtended.csv`, which isn't in the repo. Training looks for it at `stats/TeamStatisticsExtended.csv` or `stats/NBA-DataSet/TeamStatisticsExtended.csv` (the unzipped dataset, currently there), or takes `--csv`. `clean_data_frame(df, before, years)` drops rows without `gameId`/`gameType`, keeps games before `before` and within `years` of it (`years=None`: all history), and sorts chronologically. Called without `before`, it keeps the original behavior: the last 3 years up to today. It then selects the camelCase Four Factor columns (`effectiveFieldGoalPercentage`, `teamTurnoverPercentage`, `offensiveReboundPercentage`, `freeThrowAttemptRate`). Factors are fractions (e.g. eFG ≈ 0.54), not percents.

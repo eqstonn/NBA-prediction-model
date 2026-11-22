@@ -1,10 +1,10 @@
 """
 How well calibrated is each simulation setting? Checked on the TRAINING data (no 2026-27 game).
 
-    python code/train_calibration.py                                   # every variant, home on (the default)
-    python code/train_calibration.py --home off on                     # ... and again without the home boost
-    python code/train_calibration.py --variants old-live live --home off on   # old vs new live simulation
-    python code/train_calibration.py --variants live --rest off on      # the live model without / with rest
+    python code/research/train_calibration.py                                   # every variant, home on (the default)
+    python code/research/train_calibration.py --home off on                     # ... and again without the home boost
+    python code/research/train_calibration.py --variants old-live live --home off on   # old vs new live simulation
+    python code/research/train_calibration.py --variants live --rest off on      # the live model without / with rest
 
 It runs the exact training pass over the Kaggle window (flat start, tau = 0, fitted update
 sigma, plus team paces), and before each NBA-vs-NBA game after the first season it simulates
@@ -33,6 +33,11 @@ actual on projected margin (1 = right scale), and the paired Brier difference vs
 column with its standard error. Prints only; writes nothing (the training seasons'
 schedules are downloaded into stats/schedules/ once, for --home on).
 """
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))   # code/: the model modules this script uses
+
 import argparse
 import math
 import time

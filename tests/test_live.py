@@ -44,11 +44,11 @@ OLD_LIVE = {"sigma_sim": "legacy", "sim_corr": "off", "pace": "off", "home": "of
 CALIB = "off"   # Phase 10b win-probability calibration: not live (the 210 recorded games predate it, so not in LIVE)
 REACT = "off"   # Phase 10c rating reactivity (N, M from model_params.json): not live; likewise not in LIVE
 GAMES = json.loads((REPO_ROOT / "tests" / "fixtures" / "games_2026-27_first5.json").read_text(encoding="utf-8"))
-PRE = REPO_ROOT / "priors_pre_2026-27_pace-home-rest.json"
-REPLAY = REPO_ROOT / "priors_2026-27_pace-home-rest.json"
-LOG = REPO_ROOT / "log_pace-home-rest.csv"
-PREVIOUS = {"pre": REPO_ROOT / "priors_pre_2026-27_pace-home.json",          # the previous live model (rest off)
-            "replay": REPO_ROOT / "priors_2026-27_pace-home.json", "log": REPO_ROOT / "log_pace-home.csv"}
+PRE = REPO_ROOT / "model_runs/priors_pre_2026-27_pace-home-rest.json"
+REPLAY = REPO_ROOT / "model_runs/priors_2026-27_pace-home-rest.json"
+LOG = REPO_ROOT / "model_runs/log_pace-home-rest.csv"
+PREVIOUS = {"pre": REPO_ROOT / "model_runs/priors_pre_2026-27_pace-home.json",          # the previous live model (rest off)
+            "replay": REPO_ROOT / "model_runs/priors_2026-27_pace-home.json", "log": REPO_ROOT / "model_runs/log_pace-home.csv"}
 
 
 def sha(path):
@@ -56,7 +56,8 @@ def sha(path):
 
 
 def repo_data_hashes():
-    return {p.name: sha(p) for p in sorted(REPO_ROOT.glob("*.json")) + sorted(REPO_ROOT.glob("*.csv"))}
+    return {str(p.relative_to(REPO_ROOT)): sha(p) for p in sorted(REPO_ROOT.glob("*.json")) + sorted(REPO_ROOT.glob("*.csv"))
+            + sorted((REPO_ROOT / "model_runs").glob("*"))}
 
 
 def load(path):
@@ -323,7 +324,7 @@ def test_default_training_reproduces_priors_pre_pace_home_rest(tmp_path):
     dynamic_model.main(["--out", str(out), "--before", "2026-10-03"])
     trained = load(out)
     assert trained == load(PRE)
-    pace = load(REPO_ROOT / "priors_pre_2026-27_pace.json")
+    pace = load(REPO_ROOT / "model_runs/priors_pre_2026-27_pace.json")
     assert all(trained[t]["pace"] == pace[t]["pace"] for t in trained)   # the Phase 7 paces (no pace rest effect)
     assert trained != load(PREVIOUS["pre"])                              # rest moves the factor curves
     assert repo_data_hashes() == before
@@ -348,9 +349,9 @@ def test_live_files_are_the_rest_replay():
                                                                   "0022600076"}
 
 
-@pytest.mark.parametrize("target", ["priors_pre_2026-27_pace-home-rest.json", "priors_2026-27_pace-home-rest.json",
-                                    "log_pace-home-rest.csv", "priors_pre_2026-27_pace-home.json",
-                                    "priors_2026-27_pace-home.json", "log_pace-home.csv", "priors.json",
+@pytest.mark.parametrize("target", ["model_runs/priors_pre_2026-27_pace-home-rest.json", "model_runs/priors_2026-27_pace-home-rest.json",
+                                    "model_runs/log_pace-home-rest.csv", "model_runs/priors_pre_2026-27_pace-home.json",
+                                    "model_runs/priors_2026-27_pace-home.json", "model_runs/log_pace-home.csv", "priors.json",
                                     "applied_games.json"])
 def test_live_and_previous_files_are_never_overwritten(env, tmp_path, target):
     update.run_update()

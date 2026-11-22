@@ -1,5 +1,5 @@
 """
-Tests for the live-procedure backtest (code/backtest.py) on small synthetic seasons: the cutoffs never
+Tests for the live-procedure backtest (code/research/backtest.py) on small synthetic seasons: the cutoffs never
 reach 2026-27, the season's games are assembled like update.py's, the season reset happens, and every
 prediction uses only earlier games (a later result never changes an earlier prediction).
 No real data or network: NBA.com's neutral / rest lookups are replaced.

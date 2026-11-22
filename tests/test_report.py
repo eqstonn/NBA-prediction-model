@@ -1,5 +1,5 @@
 """
-Tests for the accuracy report (code/report.py): the spread -> win probability conversion, the
+Tests for the accuracy report (code/research/report.py): the spread -> win probability conversion, the
 metrics, the baselines, the 2026-27 sample's reading of logs and lines, and the report writing
 (on synthetic data in a temp folder; the real training data and report files aren't touched).
 """

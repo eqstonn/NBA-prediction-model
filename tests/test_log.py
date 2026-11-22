@@ -1,6 +1,6 @@
 """
 Tests for the prediction log (code/predlog.py), its use in update.run_update, the replay
-mode (update.py --replay) and code/compare.py.
+mode (update.py --replay) and code/research/compare.py.
 
 Run from the repo root:  python -m pytest tests
 

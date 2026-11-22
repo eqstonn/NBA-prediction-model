@@ -2,10 +2,10 @@
 Win-probability calibration (Phase 10b): diagnose the live model's underconfidence, fit a one-parameter
 fix on 2024-25 only, and test it on 2025-26 and 2026-27.
 
-    python code/fit_calib.py --diagnose          # where the extra uncertainty comes from (~3 min); writes nothing
-    python code/fit_calib.py                     # fit on the 2024-25 live-procedure backtest -> model_params.json["calib"]
-    python code/fit_calib.py --overwrite         # refit (replaces the calib section)
-    python code/fit_calib.py --evaluate --old-log log_pace-home-rest.csv --new-log log_calib.csv
+    python code/research/fit_calib.py --diagnose          # where the extra uncertainty comes from (~3 min); writes nothing
+    python code/research/fit_calib.py                     # fit on the 2024-25 live-procedure backtest -> model_params.json["calib"]
+    python code/research/fit_calib.py --overwrite         # refit (replaces the calib section)
+    python code/research/fit_calib.py --evaluate --old-log model_runs/log_pace-home-rest.csv --new-log model_runs/log_calib.csv
                                                  # old vs new on 2025-26 (backtest) and 2026-27 (logs); writes nothing
 
 The problem
@@ -48,13 +48,17 @@ scores (spread MAE identical). a is fitted by maximum likelihood (Bernoulli, hom
 2024-25 live-procedure backtest ONLY, for the live simulation settings (fitted sigma, sim_corr
 off, pace, home, rest); 2025-26 and 2026-27 are test sets. SE from the observed information.
 """
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))   # code/: the model modules this script uses
+
 import argparse
 import copy
 import json
 import math
 import time
 from datetime import date
-from pathlib import Path
 
 import numpy as np
 from scipy.optimize import minimize_scalar

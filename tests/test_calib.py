@@ -1,6 +1,6 @@
 """
 Tests for the win-probability calibration (Phase 10b): params.calibrate_win_prob, the --calib switch in the
-simulation / prediction / update / backtest, and code/fit_calib.py's fit, evaluation and diagnosis helpers.
+simulation / prediction / update / backtest, and code/research/fit_calib.py's fit, evaluation and diagnosis helpers.
 Nothing here touches the real priors.json or applied_games.json (the env fixture uses a temp folder).
 """
 import csv
@@ -21,7 +21,7 @@ import update
 from fake_nba import EXPECTED, ID, REPO_ROOT
 
 PHI = NormalDist()
-PRE = REPO_ROOT / "priors_pre_2026-27_pace-home-rest.json"
+PRE = REPO_ROOT / "model_runs/priors_pre_2026-27_pace-home-rest.json"
 BOS, NYK = ID["BOS"], ID["NYK"]
 
 

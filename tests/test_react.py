@@ -1,7 +1,7 @@
 """
 Tests for the rating reactivity switch (Phase 10c): params.react_settings / update.season_settings, the --react
 switch in the season reset, --update, --replay, the backtest and the site, the react calibration temperature,
-and code/fit_react.py's metrics, grid, diagnosis helpers and command line.
+and code/research/fit_react.py's metrics, grid, diagnosis helpers and command line.
 Nothing here touches the real priors.json or applied_games.json (the env fixture uses a temp folder).
 """
 import copy
@@ -324,13 +324,13 @@ def test_fit_cli_refuses_to_replace_without_overwrite(tmp_path, capsys):
 
 def test_replay_files_are_the_react_replay():
     """priors_2026-27_react.json / log_react.csv: the live replay with N, M from model_params.json["react"]."""
-    out, log = REPO_ROOT / "priors_2026-27_react.json", REPO_ROOT / "log_react.csv"
+    out, log = REPO_ROOT / "model_runs/priors_2026-27_react.json", REPO_ROOT / "model_runs/log_react.csv"
     if not (out.exists() and log.exists()):
         pytest.skip("replay files not made yet")
     rows = list(predlog.read_log(log))
     applied = json.loads(update.APPLIED_GAMES_PATH.read_text(encoding="utf-8"))
     assert len(rows) == len(applied)
-    live = {r["game_id"]: r for r in predlog.read_log(REPO_ROOT / "log_pace-home-rest.csv")}
+    live = {r["game_id"]: r for r in predlog.read_log(REPO_ROOT / "model_runs/log_pace-home-rest.csv")}
     assert [r["game_id"] for r in rows] == list(live)                       # same games, same order
     for r in rows:
         assert (r["actual_home"], r["actual_away"]) == (live[r["game_id"]]["actual_home"],

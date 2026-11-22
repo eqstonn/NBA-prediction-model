@@ -1,7 +1,7 @@
 """
-Tests for the home-court boost (Phase 8: code/fit_home.py, the "home" switch in
+Tests for the home-court boost (Phase 8: code/research/fit_home.py, the "home" switch in
 bayes_update.py / update.py / dynamic_model.py / simulation.py, neutral sites in boxscores.py)
-and code/train_calibration.py:
+and code/research/train_calibration.py:
 
   - the fit recovers a known home gap from simulated games
   - the boost is added to the expected value in the update and the simulation, and
@@ -50,7 +50,8 @@ def sha(path):
 
 
 def repo_data_hashes():
-    return {p.name: sha(p) for p in sorted(REPO_ROOT.glob("*.json")) + sorted(REPO_ROOT.glob("*.csv"))}
+    return {str(p.relative_to(REPO_ROOT)): sha(p) for p in sorted(REPO_ROOT.glob("*.json")) + sorted(REPO_ROOT.glob("*.csv"))
+            + sorted((REPO_ROOT / "model_runs").glob("*"))}
 
 
 def season_priors():
@@ -435,10 +436,10 @@ TRAINING_SCHEDULES = all((REPO_ROOT / "stats" / "schedules" / f"{s}.json").exist
 def test_home_off_reproduces_the_phase6_log(tmp_path):
     before = repo_data_hashes()
     out, log = tmp_path / "priors.json", tmp_path / "log.csv"
-    update.main(["--replay", "--from", str(REPO_ROOT / "priors_pre_2026-27_sigma-update.json"), "--out", str(out),
+    update.main(["--replay", "--from", str(REPO_ROOT / "model_runs/priors_pre_2026-27_sigma-update.json"), "--out", str(out),
                  "--log", str(log), "--n", "20", "--m", "30", "--home", "off", "--pace", "off", "--rest", "off", "--sigma-sim", "legacy"])
-    assert sha(log) == sha(REPO_ROOT / "log_sigma-update.csv")
-    assert sha(out) == sha(REPO_ROOT / "priors_2026-27_sigma-update.json")
+    assert sha(log) == sha(REPO_ROOT / "model_runs/log_sigma-update.csv")
+    assert sha(out) == sha(REPO_ROOT / "model_runs/priors_2026-27_sigma-update.json")
     assert repo_data_hashes() == before
 
 
@@ -447,11 +448,11 @@ def test_home_off_reproduces_the_phase6_log(tmp_path):
 def test_home_on_replay_reproduces_log_home(tmp_path):
     before = repo_data_hashes()
     out, log = tmp_path / "priors.json", tmp_path / "log.csv"
-    update.main(["--replay", "--from", str(REPO_ROOT / "priors_pre_2026-27_home.json"), "--out", str(out),
+    update.main(["--replay", "--from", str(REPO_ROOT / "model_runs/priors_pre_2026-27_home.json"), "--out", str(out),
                  "--log", str(log), "--n", "20", "--m", "30", "--home", "on", "--pace", "off", "--rest", "off", "--sigma-sim", "legacy"])
-    assert sha(log) == sha(REPO_ROOT / "log_home.csv")
+    assert sha(log) == sha(REPO_ROOT / "model_runs/log_home.csv")
     assert json.loads(out.read_text(encoding="utf-8")) == \
-        json.loads((REPO_ROOT / "priors_2026-27_home.json").read_text(encoding="utf-8"))
+        json.loads((REPO_ROOT / "model_runs/priors_2026-27_home.json").read_text(encoding="utf-8"))
     assert repo_data_hashes() == before
 
 
@@ -462,7 +463,7 @@ def test_home_training_reproduces_priors_pre_home(tmp_path):
     out = tmp_path / "trained.json"
     dynamic_model.main(["--out", str(out), "--before", "2026-10-03", "--home", "on", "--pace", "off", "--rest", "off"])
     assert json.loads(out.read_text(encoding="utf-8")) == \
-        json.loads((REPO_ROOT / "priors_pre_2026-27_home.json").read_text(encoding="utf-8"))
+        json.loads((REPO_ROOT / "model_runs/priors_pre_2026-27_home.json").read_text(encoding="utf-8"))
     assert repo_data_hashes() == before
 
 
@@ -481,7 +482,7 @@ def test_fit_home_reproduces_model_params_and_keeps_the_rest(tmp_path):
 
 
 @pytest.mark.parametrize("target", ["priors.json", "applied_games.json", "model_params.json",
-                                    "priors_pre_2026-27_home.json", "log_sigma-update.csv", "log_home.csv"])
+                                    "model_runs/priors_pre_2026-27_home.json", "model_runs/log_sigma-update.csv", "model_runs/log_home.csv"])
 def test_home_replay_never_overwrites_existing_files(env, tmp_path, target):
     update.run_update()
     before = repo_data_hashes()
@@ -489,12 +490,12 @@ def test_home_replay_never_overwrites_existing_files(env, tmp_path, target):
     other = tmp_path / ("x.csv" if real.suffix == ".json" else "x.json")
     out, log = (real, other) if real.suffix == ".json" else (other, real)
     with pytest.raises(SystemExit):
-        update.main(["--replay", "--from", str(REPO_ROOT / "priors_pre_2026-27_home.json"), "--out", str(out),
+        update.main(["--replay", "--from", str(REPO_ROOT / "model_runs/priors_pre_2026-27_home.json"), "--out", str(out),
                      "--log", str(log), "--home", "on", "--pace", "off", "--rest", "off"])
     assert repo_data_hashes() == before
 
 
-@pytest.mark.parametrize("name", ["priors.json", "applied_games.json", "model_params.json", "priors_pre_2026-27.json"])
+@pytest.mark.parametrize("name", ["priors.json", "applied_games.json", "model_params.json", "model_runs/priors_pre_2026-27.json"])
 def test_home_training_refuses_protected_outputs(name):
     before = repo_data_hashes()
     with pytest.raises(SystemExit):

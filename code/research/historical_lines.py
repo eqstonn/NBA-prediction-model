@@ -1,9 +1,9 @@
 """
 Historical closing lines for the training seasons (Phase 10a), matched to our training gameIds.
 
-    python code/historical_lines.py                          # match rate of stats/betting/nba_2008-2026.csv
-    python code/historical_lines.py --csv path/to/nba_2008-2026.csv
-    python code/historical_lines.py --out data/lines_training.csv   # also save the matched lines
+    python code/research/historical_lines.py                          # match rate of stats/betting/nba_2008-2026.csv
+    python code/research/historical_lines.py --csv path/to/nba_2008-2026.csv
+    python code/research/historical_lines.py --out data/lines_training.csv   # also save the matched lines
 
 Dataset
 -------
@@ -35,10 +35,14 @@ Output, one row per matched game, in lines.py's convention:
     game_id, date, home, away, spread_home (negative = home favored), total, ml_home, ml_away,
     flipped, source
 """
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))   # code/: the model modules this script uses
+
 import argparse
 import csv
 from collections import Counter
-from pathlib import Path
 
 import pandas as pd
 
@@ -46,7 +50,7 @@ from data_prep import clean_data_frame, create_data_frame
 from lines import match_game
 from schedule import ABBR_TO_ID, NBA_TEAMS
 
-REPO_ROOT = Path(__file__).resolve().parent.parent
+REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 DEFAULT_BETTING_CSV = REPO_ROOT / "stats" / "betting" / "nba_2008-2026.csv"
 TRAINING_CSVS = [REPO_ROOT / "stats" / "TeamStatisticsExtended.csv",
                  REPO_ROOT / "stats" / "NBA-DataSet" / "TeamStatisticsExtended.csv"]   # as dynamic_model.py
@@ -224,7 +228,7 @@ def main(argv=None):
     args = parser.parse_args(argv)
     if not Path(args.csv).exists():
         parser.error(f"{args.csv} not found; download nba_2008-2026.csv from Kaggle "
-                     "(see the top of code/historical_lines.py) and put it there, or pass --csv")
+                     "(see the top of code/research/historical_lines.py) and put it there, or pass --csv")
     if args.out and Path(args.out).exists() and not args.overwrite:
         parser.error(f"{args.out} already exists; pass --overwrite to replace it")
 
